@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CropTab™ – Farm Minerals</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════
+   SPLASH SCREEN
+══════════════════════════════════════ */
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #ede8df;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+ 
+/* — Small logo box that grows — */
+.s-box {
+  position: relative; z-index: 2;
+  width: 110px; height: 110px;
+  animation: sBoxGrow 1s cubic-bezier(.77,0,.18,1) 0.5s both;
+}
+.s-box-bg {
+  position: absolute; inset: 0; border-radius: 8px;
+  background: #3d6130;
+  animation: sFade 0.3s ease 1.3s forwards;
+}
+.s-box-inner {
+  position: absolute; inset: 12px; border-radius: 5px;
+  background: linear-gradient(140deg,#6b9040,#4a6b2a);
+  display: flex; align-items: center; justify-content: center;
+  animation: sFade 0.3s ease 1.3s forwards;
+}
+ 
+/* — Green flood — */
+.s-flood {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(150deg,#638a35 0%,#3d6130 55%,#2c4a21 100%);
+  clip-path: inset(50% 50% 50% 50%);
+  animation: sFlood 0.85s cubic-bezier(.77,0,.18,1) 1.25s forwards;
+}
+ 
+/* — Brand reveal on green — */
+.s-brand {
+  position: absolute; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  opacity: 0;
+  animation: sUp 0.55s ease 1.9s forwards;
+}
+.s-brand-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase;
+  color: rgba(255,255,255,0.8);
+}
+ 
+/* — Pill tablet rises — */
+.s-pill {
+  position: absolute; z-index: 3;
+  width: 88px; height: 130px;
+  bottom: -150px; left: 50%; transform: translateX(-50%);
+  border-radius: 44px;
+  background:
+    radial-gradient(ellipse at 32% 28%, #666 0%, #222 65%, #111 100%);
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 -2px 6px rgba(0,0,0,0.4);
+  opacity: 0;
+  animation: sPill 0.75s cubic-bezier(.34,1.5,.64,1) 2.05s forwards;
+}
+/* Embossed logo on pill */
+.s-pill::after {
+  content:'';
+  position: absolute; inset: 18px;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3CclipPath id='a'%3E%3Crect x='0' y='0' width='47' height='47'/%3E%3C/clipPath%3E%3CclipPath id='b'%3E%3Crect x='53' y='0' width='47' height='47'/%3E%3C/clipPath%3E%3CclipPath id='c'%3E%3Crect x='0' y='53' width='47' height='47'/%3E%3C/clipPath%3E%3CclipPath id='d'%3E%3Crect x='53' y='53' width='47' height='47'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23a)' fill='rgba(255,255,255,0.12)'%3E%3Ccircle cx='23.5' cy='56' r='20'/%3E%3Ccircle cx='23.5' cy='30' r='11'/%3E%3C/g%3E%3Cg clip-path='url(%23b)' fill='rgba(255,255,255,0.12)'%3E%3Ccircle cx='53' cy='23.5' r='21'/%3E%3Ccircle cx='100' cy='23.5' r='21'/%3E%3C/g%3E%3Cg clip-path='url(%23c)' fill='rgba(255,255,255,0.12)'%3E%3Ccircle cx='0' cy='76.5' r='21'/%3E%3Ccircle cx='47' cy='76.5' r='21'/%3E%3C/g%3E%3Cg clip-path='url(%23d)' fill='rgba(255,255,255,0.12)'%3E%3Ccircle cx='76.5' cy='53' r='21'/%3E%3Ccircle cx='76.5' cy='88' r='14'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+}
+ 
+/* — CropTab text top-left — */
+.s-title {
+  position: absolute; z-index: 3;
+  top: 2.2rem; left: 2.8rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(2.8rem,7vw,5.5rem);
+  font-weight: 300; letter-spacing: -0.02em;
+  color: white; line-height: 1;
+  opacity: 0;
+  animation: sLeft 0.65s ease 2.0s forwards;
+}
+.s-tagline {
+  position: absolute; z-index: 3;
+  bottom: 2.5rem; left: 2.8rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+  opacity: 0;
+  animation: sLeft 0.55s ease 2.2s forwards;
+}
+ 
+/* — Exit — */
+#splash.exit {
+  animation: sExit 0.65s cubic-bezier(.77,0,.18,1) forwards;
+}
+ 
+/* keyframes */
+@keyframes sBoxGrow { from{transform:scale(1)} to{transform:scale(4)} }
+@keyframes sFade    { to{opacity:0} }
+@keyframes sFlood   {
+  0%  {clip-path:inset(49% 49% 49% 49% round 6px)}
+  100%{clip-path:inset(0% 0% 0% 0% round 0px)}
+}
+@keyframes sUp   { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+@keyframes sLeft { from{opacity:0;transform:translateX(-14px)} to{opacity:1;transform:none} }
+@keyframes sPill { from{bottom:-150px;opacity:0} to{bottom:12%;opacity:1} }
+@keyframes sExit { from{transform:translateY(0);opacity:1} to{transform:translateY(-100%);opacity:0} }
+@keyframes iconPop { from{opacity:0;transform:scale(0.4)} to{opacity:1;transform:scale(1)} }
+ 
+body.splashing { overflow:hidden; }
+ 
+/* ══════════════════════════════════════
+   MAIN SITE
+══════════════════════════════════════ */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0 }
+html { scroll-behavior:smooth }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:#1e2e18;
+  color:#ede8df;
+  overflow-x:hidden;
+}
+ 
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.1rem 2.5rem;
+  background:rgba(30,46,24,0.7);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.nav-left {
+  display:flex; align-items:center; gap:0.55rem;
+  font-size:0.78rem; letter-spacing:0.18em; text-transform:uppercase;
+  color:rgba(255,255,255,0.85);
+}
+.nav-menu {
+  font-size:0.75rem; letter-spacing:0.15em; text-transform:uppercase;
+  color:rgba(255,255,255,0.6); cursor:pointer;
+  display:flex; align-items:center; gap:0.4rem;
+}
+.nav-menu::before { content:'☰'; font-size:0.9rem; }
+.nav-contact {
+  font-size:0.75rem; letter-spacing:0.12em; text-transform:uppercase;
+  color:rgba(255,255,255,0.6); cursor:pointer;
+  text-decoration:none;
+}
+ 
+/* HERO */
+.hero {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 60% 30%, rgba(100,150,50,0.45) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(50,90,30,0.3) 0%, transparent 50%),
+    #2a3e20;
+  position:relative; overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:6rem 2.8rem 3rem;
+  gap:2rem;
+}
+ 
+/* Floating green squares (decorative) */
+.sq {
+  position:absolute;
+  border-radius:3px;
+  opacity:0;
+  animation:sqFloat 0.6s ease forwards;
+}
+.sq1 { width:46px;height:46px; background:#7ab83a; top:28%; left:38%; animation-delay:3.6s; }
+.sq2 { width:30px;height:30px; background:#5a8f28; top:22%; left:44%; animation-delay:3.75s; }
+.sq3 { width:46px;height:46px; background:#7ab83a; top:36%; right:12%; animation-delay:3.9s; }
+.sq4 { width:30px;height:30px; background:#5a8f28; top:44%; right:8%; animation-delay:3.8s; }
+@keyframes sqFloat {
+  from{opacity:0;transform:translateY(20px) scale(0.8)}
+  to  {opacity:1;transform:translateY(0) scale(1)}
+}
+ 
+/* Left content */
+.hero-left { display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:2rem 0; }
+.hero-title {
+  font-size:clamp(3.5rem,8vw,6.5rem);
+  font-weight:300; letter-spacing:-0.03em; line-height:1;
+  color:#fff;
+  opacity:0; animation:sLeft 0.7s ease 3.4s forwards;
+}
+.hero-sub-left {
+  font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase;
+  color:rgba(255,255,255,0.5);
+  opacity:0; animation:sLeft 0.6s ease 3.5s forwards;
+  margin-top:1rem;
+}
+.hero-bottom-left {
+  margin-top:auto; padding-top:3rem;
+  opacity:0; animation:sUp 0.6s ease 3.6s forwards;
+}
+.hero-bottom-left h2 {
+  font-size:clamp(1.1rem,2.5vw,1.5rem);
+  font-weight:400; line-height:1.35; color:#fff;
+  margin-bottom:0.7rem;
+}
+.hero-bottom-left p {
+  font-size:0.75rem; line-height:1.7;
+  color:rgba(255,255,255,0.45);
+  max-width:280px; letter-spacing:0.03em; text-transform:uppercase;
+}
+ 
+/* Right — tablet + ctas */
+.hero-right {
+  display:flex; flex-direction:column; align-items:flex-end;
+  justify-content:space-between; height:100%; padding:2rem 0;
+  position:relative;
+}
+.hero-ctas {
+  display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;
+  opacity:0; animation:sUp 0.6s ease 3.5s forwards;
+}
+.cta-pill {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  border:1px solid rgba(255,255,255,0.25);
+  border-radius:2rem; padding:0.45rem 1.1rem;
+  font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase;
+  color:rgba(255,255,255,0.75); cursor:pointer;
+  transition:border-color 0.2s,color 0.2s;
+}
+.cta-pill::before { content:'›'; }
+.cta-pill:hover { border-color:#8db840; color:#8db840; }
+.cta-info {
+  font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;
+  color:rgba(255,255,255,0.35); text-align:right; line-height:1.5;
+}
+ 
+/* CSS 3D Tablet */
+.tablet-wrap {
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  opacity:0; animation:sUp 0.8s cubic-bezier(.34,1.4,.64,1) 3.3s forwards;
+}
+.tablet {
+  width:160px; height:220px;
+  border-radius:60px;
+  background:
+    radial-gradient(ellipse at 30% 25%, #5a5a5a 0%, #1c1c1c 55%, #0e0e0e 100%);
+  box-shadow:
+    0 40px 100px rgba(0,0,0,0.6),
+    0 10px 30px rgba(0,0,0,0.4),
+    inset 0 2px 0 rgba(255,255,255,0.07),
+    inset 0 -3px 8px rgba(0,0,0,0.5);
+  position:relative; overflow:hidden;
+  animation:tabletFloat 4s ease-in-out 4.2s infinite alternate;
+}
+@keyframes tabletFloat {
+  from { transform:translateY(0) rotate(-1deg); }
+  to   { transform:translateY(-12px) rotate(1deg); }
+}
+/* embossed logo on tablet face */
+.tablet-logo {
+  position:absolute; inset:28px;
+  opacity:0.18;
+}
+ 
+/* SECTIONS */
+section { padding:5rem 2.8rem; }
+.s-label {
+  font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase;
+  color:#8db840; margin-bottom:0.8rem;
+}
+.s-title {
+  font-size:clamp(1.8rem,4vw,3rem); font-weight:300;
+  color:#fff; line-height:1.2; margin-bottom:1rem;
+}
+.s-body { color:rgba(237,232,223,0.6); line-height:1.8; font-size:0.95rem; max-width:520px; }
+ 
+/* FEATURES */
+.features { background:#1a2814; }
+.feat-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1.2rem; margin-top:2.5rem; max-width:1100px;
+}
+.feat-card {
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:1rem; padding:1.8rem;
+  transition:border-color 0.3s,transform 0.3s;
+}
+.feat-card:hover { border-color:rgba(141,184,64,0.4); transform:translateY(-4px); }
+.feat-icon { font-size:1.6rem; margin-bottom:0.8rem; }
+.feat-card h3 { font-size:1rem; font-weight:500; color:#fff; margin-bottom:0.4rem; }
+.feat-card p { font-size:0.82rem; color:rgba(237,232,223,0.55); line-height:1.7; }
+ 
+/* STATS */
+.stats { background:#2d4a22; text-align:center; }
+.stats-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:2rem; max-width:900px; margin:0 auto;
+}
+.stat-num { font-size:3rem; font-weight:300; color:#fff; letter-spacing:-0.02em; }
+.stat-lbl { font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-top:0.3rem; }
+ 
+/* FORM */
+.form-sec { background:#1a2814; }
+.form-wrap { max-width:620px; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; margin-top:2rem; }
+.fg { display:flex; flex-direction:column; gap:0.35rem; }
+.fg.full { grid-column:1/-1; }
+label { font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(237,232,223,0.45); }
+input,select,textarea {
+  background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+  border-radius:0.55rem; padding:0.75rem 0.9rem;
+  color:#ede8df; font-family:'DM Sans',sans-serif; font-size:0.9rem;
+  outline:none; transition:border-color 0.2s; width:100%;
+}
+input::placeholder,textarea::placeholder { color:rgba(255,255,255,0.2); }
+input:focus,select:focus,textarea:focus { border-color:#8db840; }
+select option { background:#1a2814; }
+textarea { min-height:90px; resize:vertical; }
+.submit {
+  background:#8db840; color:#1a2814;
+  border:none; border-radius:3rem; padding:0.9rem 2rem;
+  font-family:'DM Sans',sans-serif; font-weight:700; font-size:0.95rem;
+  width:100%; margin-top:1.2rem; cursor:pointer;
+  transition:background 0.2s,transform 0.2s;
+}
+.submit:hover { background:#a3d44f; transform:translateY(-2px); }
+.form-note { font-size:0.72rem; color:rgba(237,232,223,0.35); margin-top:1rem; line-height:1.6; }
+ 
+/* FOOTER */
+footer {
+  background:#111a0d; padding:2.5rem;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+.footer-left { display:flex; align-items:center; gap:0.5rem; }
+.footer-brand { font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.5); }
+.footer-copy { font-size:0.72rem; color:rgba(255,255,255,0.25); }
+ 
+/* fade-in on scroll */
+.fi { opacity:0; transform:translateY(24px); transition:opacity 0.7s,transform 0.7s; }
+.fi.on { opacity:1; transform:none; }
+ 
+@media(max-width:700px){
+  .hero { grid-template-columns:1fr; padding:5rem 1.5rem 3rem; }
+  .hero-right { align-items:flex-start; }
+  .tablet-wrap { position:relative; left:auto; top:auto; transform:none; margin:2rem auto; }
+  section { padding:3.5rem 1.5rem; }
+  .form-grid { grid-template-columns:1fr; }
+  nav { padding:1rem 1.5rem; }
+}
+</style>
+</head>
+<body class="splashing">
+ 
+<g id="LOGO">
+  <!-- TL -->
+  <circle cx="23.5" cy="56" r="21"/>
+  <circle cx="23.5" cy="28" r="11"/>
+
+  <!-- TR -->
+  <circle cx="53" cy="23.5" r="22"/>
+  <circle cx="100" cy="23.5" r="22"/>
+
+  <!-- BL -->
+  <circle cx="0" cy="76.5" r="22"/>
+  <circle cx="47" cy="76.5" r="22"/>
+
+  <!-- BR -->
+  <circle cx="76.5" cy="53" r="22"/>
+  <circle cx="76.5" cy="91" r="15"/>
+</g>
+ 
+<!-- ══════════════════════════════════════
+     SPLASH SCREEN
+══════════════════════════════════════ -->
+<div id="splash">
+ 
+  <!-- Small box with logo (cream bg phase) -->
+  <div class="s-box">
+    <div class="s-box-bg"></div>
+    <div class="s-box-inner">
+      <svg style="width:58px;height:58px;animation:iconPop 0.45s ease 0.65s both"
+           viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="white">
+        <use href="#LOGO"/>
+      </svg>
+    </div>
+  </div>
+ 
+  <!-- Green flood -->
+  <div class="s-flood"></div>
+ 
+  <!-- Brand wordmark (on green) -->
+  <div class="s-brand">
+    <svg width="60" height="60" viewBox="0 0 100 100" xmlns="" fill="white">
+      <use href="#LOGO"/>
+    </svg>
+    <div class="s-brand-name">Farm Minerals</div>
+  </div>
+ 
+  <!-- Rising tablet -->
+  <div class="s-pill"></div>
+ 
+  <!-- Text overlays -->
+  <div class="s-title">CropTab™</div>
+  <div class="s-tagline">Fertilizer, Reinvented.</div>
+ 
+</div>
+ 
+<!-- ══════════════════════════════════════
+     MAIN PAGE
+══════════════════════════════════════ -->
+ 
+<!-- NAV -->
+<nav>
+  <div class="nav-menu">Menu</div>
+  <div class="nav-left">
+    <svg width="22" height="22" viewBox="0 0 100 100" xmlns="file:///C:/Users/AARTHI/Downloads/GenLab%20Icon%20(1).svg" fill="rgba(255,255,255,0.85)">
+      <use href="#LOGO"/>
+    </svg>
+    Farm Minerals
+  </div>
+  <a class="nav-contact" href="#apply">Contact Us</a>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero">
+ 
+  <!-- Decorative floating squares -->
+  <div class="sq sq1"></div>
+  <div class="sq sq2"></div>
+  <div class="sq sq3"></div>
+  <div class="sq sq4"></div>
+ 
+  <!-- Left -->
+  <div class="hero-left">
+    <div>
+      <h1 class="hero-title">CropTab™</h1>
+      <p class="hero-sub-left">Fertilizer, Reinvented.</p>
+    </div>
+    <div class="hero-bottom-left">
+      <h2>For Your Crops.<br>For the Planet.</h2>
+      <p>Carbon-capsule technology that delivers nutrients with zero waste and zero emissions.</p>
+    </div>
+  </div>
+ 
+  <!-- Floating tablet -->
+  <div class="tablet-wrap">
+    <div class="tablet">
+      <svg class="tablet-logo" viewBox="0 0 100 100" xmlns="<g id="LOGO">
+  <!-- TL -->
+  <circle cx="23.5" cy="56" r="21"/>
+  <circle cx="23.5" cy="28" r="11"/>
+
+  <!-- TR -->
+  <circle cx="53" cy="23.5" r="22"/>
+  <circle cx="100" cy="23.5" r="22"/>
+
+  <!-- BL -->
+  <circle cx="0" cy="76.5" r="22"/>
+  <circle cx="47" cy="76.5" r="22"/>
+
+  <!-- BR -->
+  <circle cx="76.5" cy="53" r="22"/>
+  <circle cx="76.5" cy="91" r="15"/>
+</g>" fill="white">
+        <use href="#LOGO"/>
+      </svg>
+    </div>
+  </div>
+ 
+  <!-- Right CTAs -->
+  <div class="hero-right">
+    <div class="hero-ctas">
+      <div class="cta-pill" onclick="document.getElementById('apply').scrollIntoView({behavior:'smooth'})">Request Access</div>
+    </div>
+    <div class="cta-info">100 KG OF FERTILIZER —<br>REIMAGINED AS A 13 G TABLET.</div>
+  </div>
+ 
+</section>
+ 
+<!-- FEATURES -->
+<section class="features fi">
+  <p class="s-label">The Technology</p>
+  <h2 class="s-title">A better way to feed your crops</h2>
+  <div class="feat-grid">
+    <div class="feat-card"><div class="feat-icon">🔬</div><h3>Smaller than a plant cell</h3><p>Carbon capsules pass through leaf surfaces and deliver nutrients directly from within.</p></div>
+    <div class="feat-card"><div class="feat-icon">📦</div><h3>1000× lighter logistics</h3><p>1,000 tablets for 2,500 acres fits in a 13 kg courier box. Ships overnight via FedEx or DHL.</p></div>
+    <div class="feat-card"><div class="feat-icon">🌱</div><h3>Zero run-off</h3><p>0 run-off events in 12 months of monitoring. Every gram absorbed — waste eliminated.</p></div>
+    <div class="feat-card"><div class="feat-icon">♻️</div><h3>Zero manufacturing emissions</h3><p>We completely bypass the Haber-Bosch process — no CO₂, no NOₓ. Clean from the start.</p></div>
+    <div class="feat-card"><div class="feat-icon">💧</div><h3>Just drop it in</h3><p>No new equipment needed. Drop into your tank — integrates into your existing program.</p></div>
+    <div class="feat-card"><div class="feat-icon">🌍</div><h3>½ ton CO₂e saved per acre</h3><p>Life-cycle analysis confirms 500–600 lb CO₂e savings per acre at no extra cost.</p></div>
+  </div>
+</section>
+ 
+
+
+ 
+<!-- FORM -->
+<section class="form-sec fi" id="apply">
+  <div class="form-wrap">
+    <p class="s-label">Early-Access Program 2026</p>
+    <h2 class="s-title">Apply to Join</h2>
+    <p class="s-body">A limited program for qualified farms. We review each application to maintain trial quality.</p>
+    <form id="appForm">
+      <div class="form-grid">
+        <div class="fg"><label>Full Name</label><input type="text" placeholder="John Smith" required/></div>
+        <div class="fg"><label>Farm Name</label><input type="text" placeholder="Smith Family Farm" required/></div>
+        <div class="fg"><label>Phone</label><input type="tel" placeholder="+1 555 000 0000" required/></div>
+        <div class="fg"><label>Location</label><input type="text" placeholder="City, Country" required/></div>
+        <div class="fg"><label>Primary Crops</label>
+          <select required><option value="">Select…</option><option>Corn</option><option>Wheat</option><option>Soybeans</option><option>Sunflowers</option><option>Vegetables</option><option>Cotton</option><option>Rice</option><option>Other</option></select>
+        </div>
+        <div class="fg"><label>Acreage (ha)</label><input type="number" placeholder="500" min="1" required/></div>
+        <div class="fg full"><label>When do you need products?</label>
+          <select required><option value="">Select season…</option><option>Spring 2026</option><option>Summer 2026</option><option>Fall 2026</option><option>Winter 2027</option><option>Anytime</option></select>
+        </div>
+      </div>
+      <p class="form-note">⚠ Submitting does not guarantee placement. We review each application for regional balance.</p>
+      <button type="submit" class="submit">Submit Application →</button>
+    </form>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <svg width="20" height="20" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="rgba(255,255,255,0.4)">
+      <use href="#LOGO"/>
+    </svg>
+    <span class="footer-brand">Farm Minerals</span>
+  </div>
+  <span class="footer-copy">© 2025 Farm Minerals Inc.</span>
+</footer>
+ 
+<script>
+  // ── Splash dismiss
+  setTimeout(() => {
+    const s = document.getElementById('splash');
+    s.classList.add('exit');
+    document.body.classList.remove('splashing');
+    setTimeout(() => s.style.display = 'none', 680);
+  }, 3300);
+ 
+  // ── Scroll fade-in
+  const io = new IntersectionObserver(entries =>
+    entries.forEach(e => e.isIntersecting && e.target.classList.add('on')),
+    { threshold: 0.12 }
+  );
+  document.querySelectorAll('.fi').forEach(el => io.observe(el));
+ 
+  // ── Form submit
+  document.getElementById('appForm').addEventListener('submit', e => {
+    e.preventDefault();
+    e.target.innerHTML = `
+      <div style="text-align:center;padding:2.5rem 1rem;background:rgba(141,184,64,0.1);border:1px solid rgba(141,184,64,0.3);border-radius:1rem;">
+        <div style="font-size:2rem;margin-bottom:0.8rem">✓</div>
+        <h3 style="color:#8db840;font-size:1.4rem;font-weight:400;margin-bottom:0.5rem">Application Received</h3>
+        <p style="color:rgba(237,232,223,0.55);font-size:0.9rem">We'll review your submission and be in touch soon.</p>
+      </div>`;
+  });
+</script>
+</body>
+</html>
